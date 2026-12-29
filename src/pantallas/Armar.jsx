@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { GENTE, POSICIONES, persona, plural } from '../datos.js'
 import { ir, usar } from '../estado.jsx'
-import { Boton, Camiseta, Cancha, Foto, Hoja, Icono, Muestra } from '../piezas.jsx'
+import { Boton, Camiseta, CamisetaVacia, Cancha, Foto, Hoja, Icono, Muestra } from '../piezas.jsx'
 import { Rotulo, RotuloLleno } from '../rotulo.jsx'
 
 // Dónde se para cada quien, en porcentaje de la media cancha.
@@ -51,7 +51,7 @@ export default function Armar({ r }) {
       <div className="pizarra">
         <Cancha />
         <a className="volver" href={`#/reto/${r.id}`}><Icono n="volver" />{r.titulo}</a>
-        <div className="pizarra-nombre">{d.nombre.trim() ? <RotuloLleno lineas={[d.nombre.trim()]} alto={42} como="p" vivo={false} /> : <Rotulo como="p">Tu equipo</Rotulo>}</div>
+        <div className={`pizarra-nombre ${d.nombre.trim() ? '' : 'corto'}`}>{d.nombre.trim() ? <RotuloLleno lineas={[d.nombre.trim()]} alto={42} como="p" vivo={false} /> : <Rotulo como="p">Tu equipo</Rotulo>}</div>
         <ul>
           {r.posiciones.map((p, i) => {
             const id = d.miembros[p]
@@ -60,7 +60,7 @@ export default function Armar({ r }) {
             return (
               <li key={p} style={{ left: `${x}%`, top: `${y}%` }}>
                 <button type="button" onClick={() => setAbre(p)} className={g ? 'lleno' : 'vacio'} aria-label={g ? `${POSICIONES[p].nombre}: ${id === 'yo' ? 'tú' : g.nombre}. Cambiar` : `${POSICIONES[p].nombre}: vacío. Elegir a alguien`}>
-                  {g ? <Camiseta key={id} className="entra" nombre={g.nombre} numero={g.resueltos} color={g.color} patron={POSICIONES[p].patron} /> : <span className="puesto"><Icono n="mas" t={30} /></span>}
+                  {g ? <Camiseta key={id} className="entra" nombre={g.nombre} numero={g.resueltos} color={g.color} patron={POSICIONES[p].patron} /> : <CamisetaVacia />}
                   <span className="puesto-nombre"><Icono n={p} t={18} />{POSICIONES[p].nombre}</span>
                 </button>
               </li>

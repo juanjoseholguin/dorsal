@@ -75,6 +75,14 @@ export function Camiseta({ nombre, numero, color, patron, etiqueta, className = 
   )
 }
 
+/** Puesto sin nadie: la camiseta en línea punteada. */
+export const CamisetaVacia = () => (
+  <svg className="camiseta camiseta-vacia" viewBox="4 8 192 204" aria-hidden="true">
+    <path d={CUERPO} strokeWidth="7" strokeDasharray="16 11" />
+    <path d="M100 92v56M72 120h56" strokeWidth="11" />
+  </svg>
+)
+
 /* Objetos de los retos: trazo grueso y planos, sin degradados. a = tinta, b = apoyo. */
 const OBJETOS = {
   pan: (a, b) => <><path fill={b} d="M20 150V92a80 62 0 0 1 160 0v58z" /><path fill="none" stroke={a} strokeWidth="13" d="M20 150V92a80 62 0 0 1 160 0v58zM62 60l16 38M96 50l16 40M130 56l16 38" /></>,

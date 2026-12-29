@@ -22,7 +22,8 @@ export default function App() {
   const [a = '', b, c] = ruta
   const principal = useRef(null)
   const lado = a === 'pyme' || (a === 'trato' && b === 'pyme') || (a === 'ajustes' && b === 'pyme') ? 'pyme' : 'joven'
-  const clave = ruta.join('/')
+  const entrada = (!s.yo && !['pyme', 'trato', 'ajustes', 'reto'].includes(a)) || a === 'entrada'
+  const clave = entrada ? 'entrada' : ruta.join('/')
   const antes = useRef(clave)
 
   useEffect(() => {
@@ -34,7 +35,7 @@ export default function App() {
     }
   }, [clave, a])
 
-  if ((!s.yo && !['pyme', 'trato', 'ajustes', 'reto'].includes(a)) || a === 'entrada') return <Entrada />
+  if (entrada) return <Entrada />
 
   let vista
   if (a === 'reto') vista = reto(b) && <Reto r={reto(b)} key={b} />

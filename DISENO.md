@@ -31,11 +31,11 @@ De noche el piso pasa a verde botella y el texto a rosa. Nunca negro.
 
 ## Logo
 
-Una D que es el área de la cancha, con un jugador adentro (el punto). El botón principal usa esa misma forma de D.
+Una D que es el área de la cancha, con un jugador adentro (el punto). La forma de D queda solo en el logo: los botones son rectos, con una línea pintada por dentro como la de una cancha, para no parecerse a los de Dispensa. Los puestos vacíos son camisetas punteadas.
 
 ## Layout
 
-Franjas de color a todo el ancho separadas por línea de cancha. Sin tarjetas flotantes, sin sombras, sin píldoras. Las esquinas son rectas, salvo la curva de la D.
+Franjas de color a todo el ancho separadas por línea de cancha. Sin tarjetas flotantes, sin sombras, sin píldoras. Las esquinas son rectas.
 
 ## Movimiento
 
