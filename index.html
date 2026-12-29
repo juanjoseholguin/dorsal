@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Dorsal: tu número es lo que has resuelto</title>
+    <meta name="description" content="Equipos de 3 o 4 jóvenes sin experiencia resuelven retos pagados de pymes. Prototipo con datos de muestra." />
+    <meta name="theme-color" content="#D3241B" />
+    <link rel="icon" href="./logo.svg" type="image/svg+xml" />
+    <link rel="preload" href="./fuentes/fira-400.woff" as="font" type="font/woff" crossorigin />
+    <script>
+      try {
+        const t = JSON.parse(localStorage.getItem('dorsal') || '{}').tema || 'auto'
+        const noche = t === 'noche' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.tema = noche ? 'noche' : 'dia'
+      } catch { document.documentElement.dataset.tema = 'dia' }
+    </script>
+  </head>
+  <body>
+    <div id="raiz"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
