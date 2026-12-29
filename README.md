@@ -4,6 +4,8 @@
 
 Designed for Colombia, open to other countries. The interface is in Spanish.
 
+**Live:** https://dorsal-app.vercel.app
+
 > Prototype. People, businesses, challenges and reviews are sample data and labelled as such. No money moves and nothing leaves the device.
 
 ## The problem
