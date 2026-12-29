@@ -1,11 +1,9 @@
 import { useState } from 'react'
-import { ETAPAS, MINIMO, PISO, POSICIONES, REPARTO, pesos, plural, porHora, porPersona } from '../datos.js'
+import { MINIMO, PISO, POSICIONES, REPARTO, pesos, porHora, porPersona } from '../datos.js'
 import { usar } from '../estado.jsx'
 import { Boton, Icono, Muestra, Objeto } from '../piezas.jsx'
 import { Rotulo, RotuloLleno } from '../rotulo.jsx'
-
-const FILTROS = { todos: 'Todos', mio: 'Mi posición', remoto: 'Remotos', cerca: 'En mi ciudad' }
-const ESTADO = { armando: 'Equipo a medias', postulado: 'Esperando a la pyme', jugando: 'En juego', terminado: 'Resuelto', no: 'Eligieron a otro equipo' }
+import { T } from '../textos/index.js'
 
 export function Retos() {
   const { s, retos } = usar()
@@ -19,13 +17,13 @@ export function Retos() {
   return (
     <>
       <section className="retos-cabeza">
-        <RotuloLleno lineas={['Retos', 'abiertos']} alto={(w) => Math.min(116, w * 0.19)} />
-        <p>Un solo equipo por reto y la plata guardada desde antes. Nadie trabaja para ver si gana.</p>
-        <div className="filtros" role="group" aria-label="Filtrar retos">
-          {Object.entries(FILTROS).map(([k, t]) => <button key={k} type="button" aria-pressed={filtro === k} onClick={() => setFiltro(k)}>{t}</button>)}
+        <RotuloLleno lineas={T.lista.titulo} alto={(w) => Math.min(116, w * 0.19)} />
+        <p>{T.lista.bajada}</p>
+        <div className="filtros" role="group" aria-label={T.lista.filtrar}>
+          {Object.entries(T.lista.filtros).map(([k, t]) => <button key={k} type="button" aria-pressed={filtro === k} onClick={() => setFiltro(k)}>{t}</button>)}
         </div>
       </section>
-      {activo && <a className="franja-activa" href={`#/equipo/${activo[0]}`}><Icono n="equipo" /><span>Tu equipo {activo[1].nombre} está en juego</span><b>Seguir</b></a>}
+      {activo && <a className="franja-activa" href={`#/equipo/${activo[0]}`}><Icono n="equipo" /><span>{T.lista.enJuego(activo[1].nombre)}</span><b>{T.lista.seguir}</b></a>}
       <ul className="zonas">
         {lista.map((r) => (
           <li key={r.id} className={`zona c-${r.color}`}>
@@ -35,20 +33,20 @@ export function Retos() {
                 <Rotulo como="h2">{r.titulo}</Rotulo>
                 <p>{r.resumen}</p>
                 <dl>
-                  <div><dt>Para cada uno</dt><dd>{pesos(porPersona(r))}</dd></div>
-                  <div><dt>Tiempo</dt><dd>{r.horas} horas en {plural(r.semanas, 'semana', 'semanas')}</dd></div>
-                  <div><dt>Dónde</dt><dd>{r.ciudad}{r.remoto && ' o remoto'}</dd></div>
+                  <div><dt>{T.lista.cadaUno}</dt><dd>{pesos(porPersona(r))}</dd></div>
+                  <div><dt>{T.lista.tiempo}</dt><dd>{T.lista.horasEn(r.horas, r.semanas)}</dd></div>
+                  <div><dt>{T.lista.donde}</dt><dd>{r.ciudad}{r.remoto && T.lista.oRemoto}</dd></div>
                 </dl>
-                <p className="zona-pos">{r.posiciones.map((p) => <span key={p} title={POSICIONES[p].nombre}><Icono n={p} t={22} /><span className="oculto">{POSICIONES[p].nombre}</span></span>)}<b>{s.equipos[r.id] ? ESTADO[s.equipos[r.id].estado] : `Equipo de ${r.posiciones.length}`}</b></p>
+                <p className="zona-pos">{r.posiciones.map((p) => <span key={p} title={POSICIONES[p].nombre}><Icono n={p} t={22} /><span className="oculto">{POSICIONES[p].nombre}</span></span>)}<b>{s.equipos[r.id] ? T.lista.estado[s.equipos[r.id].estado] : T.lista.equipoDe(r.posiciones.length)}</b></p>
               </div>
             </a>
           </li>
         ))}
       </ul>
       {!lista.length && (
-        <section className="hueco"><h2>No hay retos con ese filtro</h2><p>{filtro === 'cerca' ? `Todavía no hay pymes de ${yo.ciudad}. Los remotos se resuelven desde cualquier lugar.` : 'Prueba con otro filtro.'}</p><Boton onClick={() => setFiltro(filtro === 'cerca' ? 'remoto' : 'todos')}>{filtro === 'cerca' ? 'Ver remotos' : 'Ver todos'}</Boton></section>
+        <section className="hueco"><h2>{T.lista.vacio}</h2><p>{filtro === 'cerca' ? T.lista.vacioCerca(yo.ciudad) : T.lista.vacioOtro}</p><Boton onClick={() => setFiltro(filtro === 'cerca' ? 'remoto' : 'todos')}>{filtro === 'cerca' ? T.lista.verRemotos : T.lista.verTodos}</Boton></section>
       )}
-      <p className="pie-muestra"><Muestra>Los retos y las pymes son de muestra.</Muestra></p>
+      <p className="pie-muestra"><Muestra>{T.lista.muestra}</Muestra></p>
     </>
   )
 }
@@ -62,44 +60,42 @@ export function Reto({ r }) {
   return (
     <article className="reto">
       <header className={`reto-cabeza c-${r.color}`}>
-        <a className="volver" href="#/"><Icono n="volver" />Retos</a>
+        <a className="volver" href="#/"><Icono n="volver" />{T.reto.volver}</a>
         <Objeto n={r.objeto} color={r.color} />
         <Rotulo como="h1">{r.titulo}</Rotulo>
-        <p>{r.pyme}, {r.ciudad}. {r.remoto ? 'Se puede hacer remoto.' : 'Hay que ir al menos dos veces.'}</p>
+        <p>{r.pyme}, {r.ciudad}. {r.remoto ? T.reto.remoto : T.reto.presencial}</p>
       </header>
       <div className="reto-cuerpo">
         <div className="reto-izq">
-          <section><h2>Qué está pasando</h2><blockquote>{r.problema}</blockquote></section>
-          <section><h2>Cuándo queda resuelto</h2><p>{r.exito}</p></section>
+          <section><h2>{T.reto.pasa}</h2><blockquote>{r.problema}</blockquote></section>
+          <section><h2>{T.reto.resuelto}</h2><p>{r.exito}</p></section>
           <section>
-            <h2>Tres entregas, tres pagos</h2>
-            <p>La pyme ya guardó {pesos(r.bolsa)}. Se liberan por partes, cuando aprueba cada entrega.</p>
-            <ol className="reparto">{ETAPAS.map((t, i) => <li key={t} style={{ '--p': REPARTO[i] }}><b>{t}</b><span>{pesos(r.bolsa * REPARTO[i])}</span></li>)}</ol>
+            <h2>{T.reto.tres}</h2>
+            <p>{T.reto.guardo(pesos(r.bolsa))}</p>
+            <ol className="reparto">{T.etapas.map((t, i) => <li key={t} style={{ '--p': REPARTO[i] }}><b>{t}</b><span>{pesos(r.bolsa * REPARTO[i])}</span></li>)}</ol>
           </section>
           <section>
-            <h2>Quién hace falta</h2>
+            <h2>{T.reto.falta}</h2>
             <ul className="hacen-falta">{r.posiciones.map((p) => <li key={p}><Icono n={p} t={28} /><div><b>{POSICIONES[p].nombre}</b><span>{POSICIONES[p].hace}</span></div></li>)}</ul>
           </section>
           <section>
-            <h2>La pyme</h2>
-            <p>{r.record.retos ? `${r.pyme} ha cerrado ${plural(r.record.retos, 'reto', 'retos')} y pagó a tiempo en ${r.record.atiempo}.` : `Es el primer reto de ${r.pyme}. Aún no tiene evaluaciones de otros equipos.`} <Muestra /></p>
+            <h2>{T.reto.pyme}</h2>
+            <p>{r.record.retos ? T.reto.record(r.pyme, r.record.retos, r.record.atiempo) : T.reto.primero(r.pyme)} <Muestra /></p>
           </section>
         </div>
         <aside className="ganas">
-          <h2>Lo que ganas</h2>
-          <p className="ganas-plata"><Rotulo grosor={21}>{pesos(porPersona(r))}</Rotulo><span>para cada uno, por {r.horas} horas</span></p>
-          <div className="hora" role="img" aria-label={`Paga ${pesos(hora)} por hora. El piso de Dorsal es ${pesos(PISO)} y la hora del salario mínimo es ${pesos(MINIMO.hora)}.`}>
-            <Barra t="Este reto" v={hora} tope={tope} fuerte /><Barra t="Piso Dorsal" v={PISO} tope={tope} /><Barra t="Hora del mínimo" v={MINIMO.hora} tope={tope} />
+          <h2>{T.reto.ganas}</h2>
+          <p className="ganas-plata"><Rotulo grosor={21}>{pesos(porPersona(r))}</Rotulo><span>{T.reto.porHoras(r.horas)}</span></p>
+          <div className="hora" role="img" aria-label={T.reto.barras(pesos(hora), pesos(PISO), pesos(MINIMO.hora))}>
+            <Barra t={T.reto.este} v={hora} tope={tope} fuerte /><Barra t={T.reto.piso} v={PISO} tope={tope} /><Barra t={T.reto.minimo} v={MINIMO.hora} tope={tope} />
           </div>
           <ul className="lista-si">
-            <li><Icono n="listo" t={20} />Uno más en tu dorsal, con lo que hiciste tú</li>
-            <li><Icono n="listo" t={20} />Una evaluación firmada por la pyme</li>
-            <li><Icono n="listo" t={20} />Derecho a mostrar el trabajo</li>
+            {T.reto.si.map((t) => <li key={t}><Icono n="listo" t={20} />{t}</li>)}
           </ul>
-          {e?.estado === 'jugando' || e?.estado === 'postulado' || e?.estado === 'terminado' ? <Boton ancho href={`#/equipo/${r.id}`}>Ver mi equipo</Boton>
-            : s.elegidos[r.id] === 'rival' ? <p className="nota">La pyme eligió a otro equipo.</p>
-              : <Boton ancho href={s.yo ? `#/armar/${r.id}` : '#/entrada'}>{e ? 'Seguir armando' : 'Armar equipo'}</Boton>}
-          <small>Cierra en {plural(r.cierra, 'día', 'días')}. Equipo de {n}.</small>
+          {e?.estado === 'jugando' || e?.estado === 'postulado' || e?.estado === 'terminado' ? <Boton ancho href={`#/equipo/${r.id}`}>{T.reto.verEquipo}</Boton>
+            : s.elegidos[r.id] === 'rival' ? <p className="nota">{T.reto.otro}</p>
+              : <Boton ancho href={s.yo ? `#/armar/${r.id}` : '#/entrada'}>{e ? T.reto.seguirArmando : T.reto.armar}</Boton>}
+          <small>{T.reto.cierra(r.cierra, n)}</small>
         </aside>
       </div>
     </article>

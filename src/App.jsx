@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { usar, usarRuta } from './estado.jsx'
-import { Camiseta, Icono, Marca } from './piezas.jsx'
+import { Camiseta, CambioIdioma, Icono, Marca } from './piezas.jsx'
 import { Rotulo } from './rotulo.jsx'
 import { POSICIONES } from './datos.js'
+import { T } from './textos/index.js'
 import Entrada from './pantallas/Entrada.jsx'
 import { Retos, Reto } from './pantallas/Retos.jsx'
 import Armar from './pantallas/Armar.jsx'
@@ -12,12 +13,11 @@ import { Ajustes, Trato } from './pantallas/Otras.jsx'
 import { Pyme, PymeReto, Publicar } from './pantallas/Pyme.jsx'
 import Celebra from './pantallas/Celebra.jsx'
 
-const JOVEN = [['', 'retos', 'Retos'], ['equipo', 'equipo', 'Equipo'], ['dorsal', 'dorsal', 'Mi dorsal'], ['trato', 'trato', 'Trato justo']]
-const PYME = [['pyme', 'pyme', 'Mis retos'], ['pyme/publicar', 'mas', 'Publicar'], ['trato', 'trato', 'Trato justo']]
-const TITULOS = { '': 'Retos abiertos', reto: 'Reto', armar: 'Armar equipo', equipo: 'Equipo', dorsal: 'Mi dorsal', trato: 'Trato justo', ajustes: 'Ajustes', pyme: 'Lado de la pyme', entrada: 'Entrada' }
+const JOVEN = [['', 'retos'], ['equipo', 'equipo'], ['dorsal', 'dorsal'], ['trato', 'trato']]
+const PYME = [['pyme', 'pyme'], ['pyme/publicar', 'mas'], ['trato', 'trato']]
 
 export default function App() {
-  const { s, reto, aviso } = usar()
+  const { s, idioma, hacer, reto, aviso } = usar()
   const ruta = usarRuta()
   const [a = '', b, c] = ruta
   const principal = useRef(null)
@@ -27,13 +27,13 @@ export default function App() {
   const antes = useRef(clave)
 
   useEffect(() => {
-    document.title = `${TITULOS[a] ?? 'Dorsal'} | Dorsal`
+    document.title = `${T.app.titulos[a] ?? 'Dorsal'} | Dorsal`
     if (antes.current !== clave) {
       antes.current = clave
       scrollTo(0, 0)
       principal.current?.focus({ preventScroll: true })
     }
-  }, [clave, a])
+  }, [clave, a, idioma])
 
   if (entrada) return <Entrada />
 
@@ -49,22 +49,24 @@ export default function App() {
   vista ||= <NoEsta />
 
   const menu = lado === 'pyme' ? PYME : JOVEN
+  const nombres = lado === 'pyme' ? T.app.menuPyme : T.app.menuJoven
   const activo = a === 'reto' || a === 'armar' ? '' : a === 'pyme' && b === 'reto' ? 'pyme' : a === 'pyme' ? clave : a
 
   return (
     <div className={`marco lado-${lado}`}>
-      <a className="saltar" href="#principal" onClick={(e) => { e.preventDefault(); principal.current.focus() }}>Saltar al contenido</a>
+      <a className="saltar" href="#principal" onClick={(e) => { e.preventDefault(); principal.current.focus() }}>{T.app.saltar}</a>
       <header className="barra">
-        <a className="barra-marca" href={lado === 'pyme' ? '#/pyme' : '#/'} aria-label="Dorsal, inicio"><Marca t={36} /><Rotulo grosor={24}>Dorsal</Rotulo></a>
-        <nav aria-label="Principal">
-          {menu.map(([r, i, t]) => (
-            <a key={r} href={`#/${r}${r === 'trato' && lado === 'pyme' ? '/pyme' : ''}`} aria-current={activo === r ? 'page' : undefined}><Icono n={i} /><span>{t}</span></a>
+        <a className="barra-marca" href={lado === 'pyme' ? '#/pyme' : '#/'} aria-label={T.app.inicio}><Marca t={36} /><Rotulo grosor={24}>Dorsal</Rotulo></a>
+        <nav aria-label={T.app.principal}>
+          {menu.map(([r, i], k) => (
+            <a key={r} href={`#/${r}${r === 'trato' && lado === 'pyme' ? '/pyme' : ''}`} aria-current={activo === r ? 'page' : undefined}><Icono n={i} /><span>{nombres[k]}</span></a>
           ))}
         </nav>
         <div className="barra-fin">
-          <a className="cambio-lado" href={lado === 'pyme' ? '#/' : '#/pyme'}>{lado === 'pyme' ? 'Volver al lado joven' : 'Tengo una pyme'}</a>
-          <a className="redondo" href={`#/ajustes${lado === 'pyme' ? '/pyme' : ''}`} aria-label="Ajustes"><Icono n="ajustes" /></a>
-          {lado === 'joven' && s.yo && <a className="barra-yo" href="#/dorsal" aria-label={`Mi dorsal, número ${s.yo.resueltos.length}`}><Camiseta nombre={s.yo.nombre} numero={s.yo.resueltos.length} color={s.yo.color} patron={POSICIONES[s.yo.posiciones[0]].patron} /></a>}
+          <a className="cambio-lado" href={lado === 'pyme' ? '#/' : '#/pyme'}>{lado === 'pyme' ? T.app.volverJoven : T.app.tengoPyme}</a>
+          <CambioIdioma hacer={hacer} />
+          <a className="redondo" href={`#/ajustes${lado === 'pyme' ? '/pyme' : ''}`} aria-label={T.comun.ajustes}><Icono n="ajustes" /></a>
+          {lado === 'joven' && s.yo && <a className="barra-yo" href="#/dorsal" aria-label={T.app.miNumero(s.yo.resueltos.length)}><Camiseta nombre={s.yo.nombre} numero={s.yo.resueltos.length} color={s.yo.color} patron={POSICIONES[s.yo.posiciones[0]].patron} /></a>}
         </div>
       </header>
       <main id="principal" ref={principal} tabIndex={-1} key={clave}>{vista}</main>
@@ -76,8 +78,8 @@ export default function App() {
 
 const NoEsta = () => (
   <section className="hueco">
-    <Rotulo como="h1">Fuera de juego</Rotulo>
-    <p>Esta página no existe o el reto se borró al reiniciar la muestra.</p>
-    <a className="boton boton-rojo" href="#/">Ver retos abiertos</a>
+    <Rotulo como="h1">{T.app.fuera}</Rotulo>
+    <p>{T.app.noExiste}</p>
+    <a className="boton boton-rojo" href="#/">{T.comun.verAbiertos}</a>
   </section>
 )

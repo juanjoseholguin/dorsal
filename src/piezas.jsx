@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { COLORES, POSICIONES } from './datos.js'
+import { T } from './textos/index.js'
 import { componer, Trazos } from './rotulo.jsx'
 
 /* Iconos: 24 px, trazo 2.5, puntas rectas, una sola curva por icono, como la D. */
@@ -112,7 +113,7 @@ export function Boton({ children, tono = 'rojo', ancho, className = '', href, ..
 }
 
 export function Foto({ p, t = 56 }) {
-  if (p.foto) return <img className="foto" src={p.foto} alt={`Foto de ${p.nombre}`} width={t} height={t} />
+  if (p.foto) return <img className="foto" src={p.foto} alt={T.comun.fotoDe(p.nombre)} width={t} height={t} />
   return <span className="foto-camiseta" style={{ width: t }}><Camiseta nombre={p.nombre} numero={Array.isArray(p.resueltos) ? p.resueltos.length : p.resueltos} color={p.color} patron={POSICIONES[p.posiciones?.[0]]?.patron} /></span>
 }
 
@@ -128,7 +129,7 @@ export function Hoja({ abierta, titulo, cerrar, children }) {
     <dialog ref={ref} className="hoja" onClose={cerrar} onClick={(e) => e.target === ref.current && cerrar()} aria-label={titulo}>
       {abierta && (
         <div className="hoja-cuerpo">
-          <header><h2>{titulo}</h2><button type="button" className="redondo" onClick={cerrar} aria-label="Cerrar"><Icono n="cerrar" /></button></header>
+          <header><h2>{titulo}</h2><button type="button" className="redondo" onClick={cerrar} aria-label={T.comun.cerrar}><Icono n="cerrar" /></button></header>
           {children}
         </div>
       )}
@@ -136,4 +137,10 @@ export function Hoja({ abierta, titulo, cerrar, children }) {
   )
 }
 
-export const Muestra = ({ children = 'Dato de muestra' }) => <small className="muestra">{children}</small>
+export const Muestra = ({ children }) => <small className="muestra">{children ?? T.comun.muestra}</small>
+
+/** Cambia entre inglés y español. El texto va en el idioma al que se cambia. */
+export function CambioIdioma({ hacer }) {
+  const { codigo, corto, cambiar } = T.otro
+  return <button type="button" className="cambio-idioma" lang={codigo} aria-label={`${corto}, ${cambiar}`} title={cambiar} onClick={() => hacer({ tipo: 'idioma', idioma: codigo })}>{corto}</button>
+}

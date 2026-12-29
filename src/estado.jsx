@@ -1,12 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState } from 'react'
-import { PERFIL_MUESTRA, POSICIONES, REPARTO, RETOS, TAREAS } from './datos.js'
+import { PERFIL_MUESTRA, REPARTO, RETOS, perfilEnIdioma } from './datos.js'
+import { T, fijarIdioma, idiomaDelNavegador } from './textos/index.js'
 
 const LLAVE = 'dorsal'
-const inicial = { v: 1, tema: 'auto', yo: null, publicados: [], equipos: {}, elegidos: {}, celebra: null, ultimaPyme: null }
+const inicial = { v: 1, idioma: null, tema: 'auto', yo: null, publicados: [], equipos: {}, elegidos: {}, celebra: null, ultimaPyme: null }
 
 const rival = (reto) => ({
-  nombre: { pan: 'Los de la Sexta', bici: 'Cadena Suelta', cafe: 'Tinto Doble', plantas: 'Raíz', costura: 'Punto Aparte', libros: 'Lomo Fino', helado: 'Dos Bolas' }[reto.id] ?? 'Cuarto Tiempo',
-  mensaje: 'Uno de nosotros atendió un negocio parecido durante dos años. Podemos ir en la mañana, antes de que abran.',
+  nombre: T.rivales[reto.id] ?? T.rivales.otro,
+  mensaje: T.mensajeRival,
   muestra: true,
 })
 
@@ -14,8 +15,8 @@ function nuevoTrabajo(reto) {
   return {
     etapa: 0,
     entregas: REPARTO.map(() => ({ estado: 'pendiente', texto: '', enlace: '', comentario: '', ajuste: false })),
-    tareas: [0, 1, 2].map((e) => reto.posiciones.map((pos) => ({ pos, texto: TAREAS[pos][e], hecha: false }))),
-    mensajes: [{ de: 'pyme', texto: 'Bienvenidos. Pueden venir o escribirme cualquier mañana. Lo que necesiten preguntar, pregunten.', muestra: true }],
+    tareas: [0, 1, 2].map(() => reto.posiciones.map((pos) => ({ pos, hecha: false }))),
+    mensajes: [{ de: 'pyme', muestra: true }],
     evaluacion: null,
     paraPyme: null,
   }
@@ -25,9 +26,10 @@ function reducir(s, a) {
   const conEquipo = (id, cambio) => ({ ...s, equipos: { ...s.equipos, [id]: { ...s.equipos[id], ...cambio(s.equipos[id]) } } })
   switch (a.tipo) {
     case 'tema': return { ...s, tema: a.tema }
+    case 'idioma': return { ...s, idioma: a.idioma }
     case 'perfil': return { ...s, yo: { resueltos: [], foto: null, frase: '', ...s.yo, ...a.datos } }
     case 'muestra': return { ...s, yo: PERFIL_MUESTRA }
-    case 'reiniciar': return { ...inicial, tema: s.tema }
+    case 'reiniciar': return { ...inicial, tema: s.tema, idioma: s.idioma }
     case 'equipo': return { ...s, equipos: { ...s.equipos, [a.id]: { estado: 'armando', nombre: '', mensaje: '', miembros: {}, ...s.equipos[a.id], ...a.datos } } }
     case 'borrarEquipo': { const { [a.id]: _, ...resto } = s.equipos; return { ...s, equipos: resto } }
     case 'postular': return conEquipo(a.id, () => ({ estado: 'postulado' }))
@@ -48,7 +50,7 @@ function reducir(s, a) {
       const pos = Object.keys(e.miembros).find((k) => e.miembros[k] === 'yo')
       const logro = {
         id: a.reto.id, titulo: a.reto.titulo, pyme: a.reto.pyme, color: a.reto.color, objeto: a.reto.objeto,
-        mes: capital(new Date().toLocaleDateString('es-CO', { month: 'long', year: 'numeric' })), posicion: pos,
+        mes: `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`, posicion: pos,
         equipo: Object.values(e.miembros).filter((m) => m !== 'yo'),
         antes: a.reto.resumen, despues: e.entregas[2].texto, enlace: e.entregas[2].enlace, parte: '',
         pago: a.reto.bolsa / a.reto.posiciones.length, horas: a.reto.horas, ...a.datos,
@@ -67,7 +69,6 @@ function reducir(s, a) {
     default: return s
   }
 }
-const capital = (t) => t[0].toUpperCase() + t.slice(1)
 
 function cargar() {
   try {
@@ -81,9 +82,11 @@ export const usar = () => useContext(Ctx)
 
 export function Proveedor({ children }) {
   const [s, hacer] = useReducer(reducir, null, cargar)
+  const idioma = s.idioma ?? idiomaDelNavegador()
+  fijarIdioma(idioma)
   const [aviso, setAviso] = useState(null)
   useEffect(() => {
-    try { localStorage.setItem(LLAVE, JSON.stringify(s)) } catch { setAviso({ t: 'La foto es muy pesada y no se pudo guardar en este dispositivo.' }) }
+    try { localStorage.setItem(LLAVE, JSON.stringify(s)) } catch { setAviso({ t: T.comun.fotoPesada }) }
   }, [s])
   useEffect(() => {
     const mq = matchMedia('(prefers-color-scheme: dark)')
@@ -99,7 +102,7 @@ export function Proveedor({ children }) {
   }, [aviso])
   const avisar = useCallback((t) => setAviso({ t }), [])
   const retos = useMemo(() => [...s.publicados, ...RETOS], [s.publicados])
-  const valor = useMemo(() => ({ s, hacer, retos, reto: (id) => retos.find((r) => r.id === id), rival, avisar, aviso }), [s, retos, avisar, aviso])
+  const valor = useMemo(() => ({ s: { ...s, yo: perfilEnIdioma(s.yo) }, idioma, hacer, retos, reto: (id) => retos.find((r) => r.id === id), rival, avisar, aviso }), [s, idioma, retos, avisar, aviso])
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>
 }
 
@@ -114,4 +117,3 @@ export function usarRuta() {
   return ruta
 }
 export const ir = (r) => { location.hash = '#/' + r }
-export const nombrePos = (p) => POSICIONES[p].nombre

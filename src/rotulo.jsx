@@ -148,7 +148,7 @@ export function Rotulo({ children, como: E = 'span', className = '', grosor = 23
     <E className={`rotulo ${className}`} {...resto}>
       <span className="oculto">{texto}</span>
       <span aria-hidden="true" className="rotulo-palabras">
-        {texto.split(' ').map((p, i) => {
+        {texto.split(/[ \u00a0]/).map((p, i) => {
           const c = componer(p, { grosor })
           return (
             <svg key={i} viewBox={`0 0 ${c.ancho} 100`} style={{ width: `${c.ancho / 100}em` }}>

@@ -3,6 +3,7 @@ import { COLORES, POSICIONES } from '../datos.js'
 import { ir, usar } from '../estado.jsx'
 import { Boton, Camiseta, Cancha } from '../piezas.jsx'
 import { RotuloLleno } from '../rotulo.jsx'
+import { T } from '../textos/index.js'
 
 export default function Celebra() {
   const { s, hacer, reto } = usar()
@@ -16,13 +17,13 @@ export default function Celebra() {
   }, [a])
   const seguir = () => { hacer({ tipo: 'celebrado' }); ir('dorsal') }
   return (
-    <dialog ref={ref} className={`celebra c-${COLORES[s.yo.color].piso}`} aria-label={`Tu dorsal pasó de ${de} a ${a}`} onCancel={(e) => { e.preventDefault(); seguir() }}>
+    <dialog ref={ref} className={`celebra c-${COLORES[s.yo.color].piso}`} aria-label={T.celebra.etiqueta(de, a)} onCancel={(e) => { e.preventDefault(); seguir() }}>
       <Cancha />
       <Camiseta className="celebra-camiseta" cambio nombre={s.yo.nombre} numero={n} color={s.yo.color} patron={POSICIONES[s.yo.posiciones[0]].patron} />
       <div>
-        <RotuloLleno lineas={de === 0 ? ['Ya no estás', 'en cero'] : ['Uno más', 'en la espalda']} alto={(w) => Math.min(72, w * 0.15)} como="h2" vivo={false} />
-        <p>{reto(id)?.pyme} aprobó la última entrega y firmó la evaluación. Quedó en tu dorsal.</p>
-        <Boton tono="tinta" ancho autoFocus onClick={seguir}>Ver mi dorsal</Boton>
+        <RotuloLleno lineas={de === 0 ? T.celebra.primero : T.celebra.otro} alto={(w) => Math.min(72, w * 0.15)} como="h2" vivo={false} />
+        <p>{T.celebra.texto(reto(id)?.pyme)}</p>
+        <Boton tono="tinta" ancho autoFocus onClick={seguir}>{T.celebra.ver}</Boton>
       </div>
     </dialog>
   )
