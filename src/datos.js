@@ -1,4 +1,4 @@
-import { IDIOMAS, T } from './textos/index.js'
+import { T } from './textos/index.js'
 
 // Todo lo de este archivo es de muestra: personas, pymes, retos y evaluaciones no existen.
 // Las únicas cifras reales son las del salario mínimo, con su fuente.
@@ -8,7 +8,7 @@ export const PISO = 12000 // Decisión de producto: lo mínimo que un reto paga 
 export const MAX_HORAS = 24
 export const REPARTO = [0.3, 0.3, 0.4]
 
-// Los textos se leen al dibujar, en el idioma activo.
+// Los textos se leen al dibujar.
 const conTextos = (o, donde, claves) => Object.defineProperties(o, Object.fromEntries(claves.map((k) => [k, { enumerable: true, get: () => donde()[k] }])))
 const pos = (id, patron) => conTextos({ patron }, () => T.posiciones[id], ['nombre', 'hace'])
 export const POSICIONES = { explora: pos('explora', 'liso'), disena: pos('disena', 'banda'), arma: pos('arma', 'rayas'), comunica: pos('comunica', 'mitades'), cuentas: pos('cuentas', 'franja') }
@@ -87,10 +87,11 @@ export const PERFIL_MUESTRA = {
     { id: 'm1', muestra: true, pyme: 'Miel Guadual', color: 'azul', objeto: 'cafe', mes: '2026-07', posicion: 'disena', equipo: ['kevin', 'luisa', 'manu'], pago: 180000, horas: 12, notas: { entendio: 1, sirve: 1, hablo: 1, cumplio: 0 }, vuelve: false },
   ],
 }
-const FRASES = Object.values(IDIOMAS).map((t) => t.perfil.frase)
+// La segunda es la de la primera versión, en español: quien la tenga guardada la ve en inglés.
+const FRASES = [T.perfil.frase, 'Terminé el técnico en diseño y nadie me contestaba. Prefiero mostrar lo que hago.']
 
-/** Lo guardado no lleva idioma: aquí se le ponen los textos de muestra en el idioma activo. */
-export function perfilEnIdioma(yo) {
+/** Pone los textos de muestra actuales a un perfil guardado con una versión anterior. */
+export function perfilActual(yo) {
   if (!yo) return yo
   return {
     ...yo,

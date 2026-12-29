@@ -1,5 +1,4 @@
 export default {
-  codigo: 'en', nombre: 'English', otro: { codigo: 'es', corto: 'ES', cambiar: 'Cambiar a español' },
   pesos: (n) => 'COP\u00a0' + Math.round(n).toLocaleString('en-US'),
   mes: (d) => d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
   y: ' and ',
@@ -121,7 +120,7 @@ export default {
     legal: 'This prototype does not move money or replace employment advice. Source: ', fuente: 'Noticias RCN, hourly value with a 42-hour week (in Spanish)', publicar: 'Publish a challenge',
   },
   ajustes: {
-    idioma: 'Language', luz: 'Court lights', auto: 'System', dia: 'Day', noche: 'Night', lado: 'Switch sides', eresPyme: 'You are seeing what a business sees.', eresJoven: 'See how a business publishes a challenge and picks a team.', verPyme: 'See the business side',
+    luz: 'Court lights', auto: 'System', dia: 'Day', noche: 'Night', lado: 'Switch sides', eresPyme: 'You are seeing what a business sees.', eresJoven: 'See how a business publishes a challenge and picks a team.', verPyme: 'See the business side',
     datos: 'Sample data', datosTexto: 'Everything is saved on this device only. Resetting deletes your shirt, your teams and the challenges you published.', siBorrar: 'Yes, delete everything', noBorrar: 'Keep it', reiniciar: 'Reset the sample',
   },
   pyme: {

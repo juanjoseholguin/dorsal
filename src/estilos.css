@@ -358,11 +358,7 @@ label input:focus-visible + span { outline: 3px solid var(--foco); outline-offse
 }
 @media (forced-colors: active) { .boton, .zona, .recorrido { border: 2px solid } }
 
-/* Cambio de idioma */
-.cambio-idioma { min-width: 44px; height: 44px; padding: 0 6px; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer }
-.entrada-piso .cambio-idioma { position: absolute; top: 12px; right: 12px; z-index: 2 }
 .filtros button { min-width: 44px }
 .tema, .tema label { position: relative }
-.tema + .tema { margin-top: var(--s2) }
 .tema label { margin: 0 -2px -2px 0; cursor: pointer }
 .tema label span { display: flex; align-items: center; gap: var(--s2); min-height: 48px; padding: 0 16px; border: 2px solid var(--linea) }

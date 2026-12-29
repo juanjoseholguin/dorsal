@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { COLORES, PAISES, POSICIONES } from '../datos.js'
 import { ir, usar } from '../estado.jsx'
-import { Boton, Camiseta, CambioIdioma, Cancha, Icono, Marca } from '../piezas.jsx'
+import { Boton, Camiseta, Cancha, Icono, Marca } from '../piezas.jsx'
 import { Rotulo, RotuloLleno } from '../rotulo.jsx'
 import { T } from '../textos/index.js'
 
@@ -34,7 +34,6 @@ export default function Entrada() {
       <div className="entrada-piso">
         <Cancha />
         <span className="entrada-marca"><Marca t={44} piso="#fff" cinta="#D3241B" /><Rotulo grosor={24}>Dorsal</Rotulo></span>
-        <CambioIdioma hacer={hacer} />
         <Camiseta className="entrada-camiseta" nombre={d.nombre.trim() || T.entrada.nombre} numero={0} color={d.color} patron={POSICIONES[d.posiciones[0]]?.patron} etiqueta={T.entrada.camiseta(COLORES[d.color].nombre)} />
       </div>
       <main className="entrada-texto">

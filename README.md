@@ -2,7 +2,7 @@
 
 **Your number is what you have solved.** Teams of 3 or 4 young people without work experience take on paid problems from small businesses. Everyone starts with a 0 on their shirt, and it goes up with every problem a business signs off. That shirt replaces the résumé.
 
-Designed for Colombia, open to other countries. The interface is in English by default, and in Spanish when the browser is; a button in the header switches it and the choice is remembered.
+Designed for Colombia, open to other countries. The interface is in English.
 
 **Live:** https://dorsal-app.vercel.app  
 **Case study:** https://www.behance.net/gallery/260633055/Dorsal
@@ -38,10 +38,10 @@ npm install
 npm run dev
 ```
 
-React 19 and Vite, no other runtime dependencies. All interface text lives in `src/textos/en.js` and `src/textos/es.js`. Body type is Fira Sans (SIL Open Font License).
+React 19 and Vite, no other runtime dependencies. All interface text lives in `src/textos/en.js`. Body type is Fira Sans (SIL Open Font License).
 
 ## Checked
 
-Full journey in English and Spanish, on phone and desktop viewports in Chromium, light and dark themes, text contrast of 4.5:1 or more on the main screens, keyboard use, reduced motion and widths from 320 px. Not yet tested on a real phone, in Safari, or with users.
+Full journey on phone and desktop viewports in Chromium, light and dark themes, text contrast of 4.5:1 or more on the main screens, keyboard use, reduced motion and widths from 320 px. Not yet tested on a real phone, in Safari, or with users.
 
 Designed and built by Juan José Holguín.

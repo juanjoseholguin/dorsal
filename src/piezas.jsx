@@ -138,9 +138,3 @@ export function Hoja({ abierta, titulo, cerrar, children }) {
 }
 
 export const Muestra = ({ children }) => <small className="muestra">{children ?? T.comun.muestra}</small>
-
-/** Cambia entre inglés y español. El texto va en el idioma al que se cambia. */
-export function CambioIdioma({ hacer }) {
-  const { codigo, corto, cambiar } = T.otro
-  return <button type="button" className="cambio-idioma" lang={codigo} aria-label={`${corto}, ${cambiar}`} title={cambiar} onClick={() => hacer({ tipo: 'idioma', idioma: codigo })}>{corto}</button>
-}

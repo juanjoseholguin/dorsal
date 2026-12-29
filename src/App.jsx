@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { usar, usarRuta } from './estado.jsx'
-import { Camiseta, CambioIdioma, Icono, Marca } from './piezas.jsx'
+import { Camiseta, Icono, Marca } from './piezas.jsx'
 import { Rotulo } from './rotulo.jsx'
 import { POSICIONES } from './datos.js'
 import { T } from './textos/index.js'
@@ -17,7 +17,7 @@ const JOVEN = [['', 'retos'], ['equipo', 'equipo'], ['dorsal', 'dorsal'], ['trat
 const PYME = [['pyme', 'pyme'], ['pyme/publicar', 'mas'], ['trato', 'trato']]
 
 export default function App() {
-  const { s, idioma, hacer, reto, aviso } = usar()
+  const { s, reto, aviso } = usar()
   const ruta = usarRuta()
   const [a = '', b, c] = ruta
   const principal = useRef(null)
@@ -33,7 +33,7 @@ export default function App() {
       scrollTo(0, 0)
       principal.current?.focus({ preventScroll: true })
     }
-  }, [clave, a, idioma])
+  }, [clave, a])
 
   if (entrada) return <Entrada />
 
@@ -64,7 +64,6 @@ export default function App() {
         </nav>
         <div className="barra-fin">
           <a className="cambio-lado" href={lado === 'pyme' ? '#/' : '#/pyme'}>{lado === 'pyme' ? T.app.volverJoven : T.app.tengoPyme}</a>
-          <CambioIdioma hacer={hacer} />
           <a className="redondo" href={`#/ajustes${lado === 'pyme' ? '/pyme' : ''}`} aria-label={T.comun.ajustes}><Icono n="ajustes" /></a>
           {lado === 'joven' && s.yo && <a className="barra-yo" href="#/dorsal" aria-label={T.app.miNumero(s.yo.resueltos.length)}><Camiseta nombre={s.yo.nombre} numero={s.yo.resueltos.length} color={s.yo.color} patron={POSICIONES[s.yo.posiciones[0]].patron} /></a>}
         </div>

@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState } from 'react'
-import { PERFIL_MUESTRA, REPARTO, RETOS, perfilEnIdioma } from './datos.js'
-import { T, fijarIdioma, idiomaDelNavegador } from './textos/index.js'
+import { PERFIL_MUESTRA, REPARTO, RETOS, perfilActual } from './datos.js'
+import { T } from './textos/index.js'
 
 const LLAVE = 'dorsal'
-const inicial = { v: 1, idioma: null, tema: 'auto', yo: null, publicados: [], equipos: {}, elegidos: {}, celebra: null, ultimaPyme: null }
+const inicial = { v: 1, tema: 'auto', yo: null, publicados: [], equipos: {}, elegidos: {}, celebra: null, ultimaPyme: null }
 
 const rival = (reto) => ({
   nombre: T.rivales[reto.id] ?? T.rivales.otro,
@@ -26,10 +26,9 @@ function reducir(s, a) {
   const conEquipo = (id, cambio) => ({ ...s, equipos: { ...s.equipos, [id]: { ...s.equipos[id], ...cambio(s.equipos[id]) } } })
   switch (a.tipo) {
     case 'tema': return { ...s, tema: a.tema }
-    case 'idioma': return { ...s, idioma: a.idioma }
     case 'perfil': return { ...s, yo: { resueltos: [], foto: null, frase: '', ...s.yo, ...a.datos } }
     case 'muestra': return { ...s, yo: PERFIL_MUESTRA }
-    case 'reiniciar': return { ...inicial, tema: s.tema, idioma: s.idioma }
+    case 'reiniciar': return { ...inicial, tema: s.tema }
     case 'equipo': return { ...s, equipos: { ...s.equipos, [a.id]: { estado: 'armando', nombre: '', mensaje: '', miembros: {}, ...s.equipos[a.id], ...a.datos } } }
     case 'borrarEquipo': { const { [a.id]: _, ...resto } = s.equipos; return { ...s, equipos: resto } }
     case 'postular': return conEquipo(a.id, () => ({ estado: 'postulado' }))
@@ -82,8 +81,6 @@ export const usar = () => useContext(Ctx)
 
 export function Proveedor({ children }) {
   const [s, hacer] = useReducer(reducir, null, cargar)
-  const idioma = s.idioma ?? idiomaDelNavegador()
-  fijarIdioma(idioma)
   const [aviso, setAviso] = useState(null)
   useEffect(() => {
     try { localStorage.setItem(LLAVE, JSON.stringify(s)) } catch { setAviso({ t: T.comun.fotoPesada }) }
@@ -102,7 +99,7 @@ export function Proveedor({ children }) {
   }, [aviso])
   const avisar = useCallback((t) => setAviso({ t }), [])
   const retos = useMemo(() => [...s.publicados, ...RETOS], [s.publicados])
-  const valor = useMemo(() => ({ s: { ...s, yo: perfilEnIdioma(s.yo) }, idioma, hacer, retos, reto: (id) => retos.find((r) => r.id === id), rival, avisar, aviso }), [s, idioma, retos, avisar, aviso])
+  const valor = useMemo(() => ({ s: { ...s, yo: perfilActual(s.yo) }, hacer, retos, reto: (id) => retos.find((r) => r.id === id), rival, avisar, aviso }), [s, retos, avisar, aviso])
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>
 }
 
